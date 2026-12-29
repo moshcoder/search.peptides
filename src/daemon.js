@@ -7,6 +7,7 @@ import { crawlable, FINNRICK, finnrickRecord, finnrickToContacts, saveContacts, 
 import { recomputeScores } from './score.js';
 import { invalidate, listPeptides } from './service.js';
 import { peptideMatcher, readShop, recomputeVendorStats, saveShopOffers } from './shops.js';
+import { applySubmitted } from './submitted.js';
 import { sync } from './sync.js';
 
 /**
@@ -77,6 +78,8 @@ export function buildDaemon({ log } = {}) {
     timeout: '5m',
     run: async (ctx) => {
       const counts = await sync({ getJson: (url) => ctx.fetch.json(url, { signal: ctx.signal }) });
+      // A vendor listed on request yields to the register once the register carries it (src/submitted.js).
+      applySubmitted();
       // The register rewrote vendor rows; the ones priced from their own shop keep those numbers.
       recomputeVendorStats();
       changed();

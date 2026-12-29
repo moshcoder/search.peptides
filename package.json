@@ -10,7 +10,7 @@
     "peptides": "bin/peptides.js",
     "searchpeptides": "bin/peptides.js"
   },
-  "files": ["bin", "src", "public", "data/snapshot.json.gz", "README.md"],
+  "files": ["bin", "src", "public", "data/snapshot.json.gz", "data/vendors.json", "README.md"],
   "engines": {
     "bun": ">=1.3.0"
   },

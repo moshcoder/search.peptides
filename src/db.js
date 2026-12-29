@@ -6,7 +6,8 @@ import { config } from './config.js';
 /**
  * One SQLite file. vendors, offers (one row per product size a vendor lists),
  * lab tests and per-peptide ratings come from the sync; vendor_contacts from enrich.js
- * (a sync never touches it); sponsors and meta are ours.
+ * (a sync never touches it); sponsors and meta are ours. A vendor's origin is 'register',
+ * 'finnrick' (src/discover.js) or 'submitted' (listed on request, src/submitted.js).
  */
 let db = null;
 
@@ -193,7 +194,7 @@ function migrate(d) {
   if (!sponsorCols.has('payment_id')) d.exec('ALTER TABLE sponsors ADD COLUMN payment_id TEXT');
   d.exec('CREATE UNIQUE INDEX IF NOT EXISTS sponsors_session ON sponsors(checkout_session_id) WHERE checkout_session_id IS NOT NULL');
   // Contacts from the first crawler carry a bare source; they came from vendors' own sites, so they join that set.
-  d.exec("UPDATE vendor_contacts SET source = 'site:' || coalesce(source, '') WHERE source IS NULL OR (source NOT LIKE 'site%' AND source NOT LIKE 'finnrick%')");
+  d.exec("UPDATE vendor_contacts SET source = 'site:' || coalesce(source, '') WHERE source IS NULL OR (source NOT LIKE 'site%' AND source NOT LIKE 'finnrick%' AND source NOT LIKE 'submitted%')");
 }
 
 export function getMeta(key) {

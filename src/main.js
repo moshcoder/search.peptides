@@ -6,12 +6,15 @@ import { close } from './db.js';
 import { buildDaemon } from './daemon.js';
 import { startRingFooterRefresh } from './ring-footer.ts';
 import { startRingRefresh } from './ring.ts';
+import { applySubmitted } from './submitted.js';
 import { loadSnapshotIfEmpty } from './sync.js';
 import { app, setDaemon } from './web/app.jsx';
 
 /** ROLES decides what runs: web, worker (the updater daemon), or both; WEB_WORKERS web processes share the port. */
 const loaded = loadSnapshotIfEmpty();
 if (loaded) console.log(`[boot] loaded the register snapshot: ${loaded.vendors} vendors, ${loaded.offers} listings`);
+// Vendors listed on request (data/vendors.json). Web children share the database the first process wrote.
+if (!process.env.SP_WEB_CHILD) applySubmitted();
 
 const stopRing = startRingRefresh();
 // The daemon runs in one process; it answers status on a unix socket beside the database, so

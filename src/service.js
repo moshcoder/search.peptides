@@ -50,6 +50,8 @@ function contactCard(rows = []) {
 function shapeVendor(r, sponsored, contactRows, scoreRow) {
   const tested = r.tests_pass + r.tests_fail;
   const verification = verificationOf(scoreRow, r.slug);
+  // Finnrick has no page for a vendor listed on request; discovery turns the row into a 'finnrick' one once it does.
+  if (r.origin === 'submitted') verification.evidence = null;
   return {
     slug: r.slug,
     name: r.name,
@@ -87,7 +89,8 @@ function shapeVendor(r, sponsored, contactRows, scoreRow) {
     min_usd_per_mg: r.min_usd_per_mg,
     checked_at: r.checked_at,
     sponsored: sponsored.has(r.slug),
-    // 'register' (prices and lab results) or 'finnrick' (found by discovery; lab counts and contacts only).
+    // 'register' (prices and lab results), 'finnrick' (found by discovery; lab counts and contacts only)
+    // or 'submitted' (listed on request, data/vendors.json; prices and contacts only from its own site).
     origin: r.origin ?? 'register',
     status: r.status ?? null,
     page: `${config.siteUrl}/v/${r.slug}`,

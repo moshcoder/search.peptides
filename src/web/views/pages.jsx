@@ -464,7 +464,14 @@ function ScoreSection({ v }) {
           </div>
         ) : null}
         <p class="muted small">
-          Evidence: <a href={s.evidence} rel="nofollow noopener" target="_blank">{v.name} on Finnrick ↗</a> and the vendor’s own pages. Research use only; this scores the paper trail, not any product’s fitness for use.
+          {s.evidence ? (
+            <>
+              Evidence: <a href={s.evidence} rel="nofollow noopener" target="_blank">{v.name} on Finnrick ↗</a> and the vendor’s own pages.
+            </>
+          ) : (
+            <>Evidence: none yet. No independent test is on record for {v.name}; certificates a vendor posts itself are not counted.</>
+          )}{' '}
+          Research use only; this scores the paper trail, not any product’s fitness for use.
         </p>
       </div>
       {v.score_history.length ? (
@@ -668,7 +675,7 @@ export function AboutPage({ stats }) {
         </p>
         <h2>How vendors get listed</h2>
         <p>
-          Vendors come in automatically from the public peptide price register and Finnrick’s vendor list, re-read every hour and every six hours. A shop that is missing, or listed wrongly, can <a href={`${REPO}/issues`}>open an issue</a>; a listed shop can also <a href="/sponsor">sponsor</a> its place.
+          Vendors come in automatically from the public peptide price register and Finnrick’s vendor list, re-read every hour and every six hours. A shop that is missing, or listed wrongly, can <a href={`${REPO}/issues`}>open an issue</a> with its name and its own website. A shop neither source carries is then listed by hand: unscored until an independent test is on record, with prices read from its own shop where the shop publishes a catalogue feed our reader is allowed to fetch. A listed shop can also <a href="/sponsor">sponsor</a> its place.
         </p>
         <h2>How it works</h2>
         <p>
