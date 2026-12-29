@@ -575,6 +575,7 @@ export function SponsorPage({ vendors, picked, open, error, cancelled }) {
       <p class="lede">
         ${config.sponsorUsd} pins one vendor for {config.sponsorDays} days: its best matching listing shows first on every search it matches, and it heads the vendor list, always labelled <b>Sponsored</b>. Scores, lab results and the ranking of everything else stay exactly as they are. Pay through CoinPay with any coin it takes (BTC, ETH, SOL, USDC and more) or PayPal; you pick on its checkout page.
       </p>
+      <p>Searching the site, the API, the CLI and the MCP server is free: no key and no account.</p>
       {cancelled ? <p class="note">Payment cancelled. Nothing was charged.</p> : null}
       {error ? <p class="note">{error}</p> : null}
       {open ? (
