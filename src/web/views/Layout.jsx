@@ -2,7 +2,7 @@ import { raw } from 'hono/html';
 import { readFileSync } from 'node:fs';
 import { config } from '../../config.js';
 import { DISCLOSURE, PRICE_NOTE, stats, syncedDay } from '../../service.js';
-import { ringFooter } from '../../ring-footer.ts';
+import { ringFooter, ringFooterCssVersion } from '../../ring-footer.ts';
 
 // The stylesheet and script are cached for an hour; a content hash in their URLs means a deploy never pairs new markup with old assets.
 const assetVersion = (file) => Bun.hash(readFileSync(new URL(`../../../public/${file}`, import.meta.url))).toString(36);
@@ -84,6 +84,7 @@ export function Layout({ title, description, path = '/', jsonld, children, q = '
         <link rel="apple-touch-icon" href="/icon-192.png" />
         <link rel="preload" href="/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin="" />
         <link rel="stylesheet" href={`/styles.css?v=${CSS_VERSION}`} />
+        <link rel="stylesheet" href={`/pfs-footer.css?v=${ringFooterCssVersion()}`} />
         <link rel="alternate" type="application/json" href={api} title="This page as JSON" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={config.siteName} />

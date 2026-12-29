@@ -5,6 +5,7 @@ import { config } from '../config.js';
 import { CHANGELOG } from '../changelog.js';
 import { handle, TOOLS } from '../mcp.js';
 import { RING_PLACEHOLDER, ringBar, visitorOnMoshpit } from '../ring.ts';
+import { ringFooterCss } from '../ring-footer.ts';
 import { DISCLOSURE, getPeptide, getVendor, listPeptides, parse, PRICE_NOTE, publicOffer, rulesReport, searchOffers, searchVendors, stats } from '../service.js';
 import { payConfigured, settle, startSponsor, verifyWebhook } from '../sponsor.js';
 import { open } from '../db.js';
@@ -22,9 +23,9 @@ const SECURITY = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
 };
 // No 'unsafe-inline': scripts and styles are served from this site; the shared
-// footer ships its CSS in public/styles.css.
+// footer's CSS is served as /pfs-footer.css, from the same template as its markup.
 const csp = () =>
-  `default-src 'self'; script-src 'self' https://crawlproof.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://crawlproof.com; frame-src https://crawlproof.com; form-action 'self' https://coinpayportal.com; base-uri 'none'; frame-ancestors 'none'`;
+  `default-src 'self'; script-src 'self' https://crawlproof.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://crawlproof.com; frame-src https://crawlproof.com; form-action 'self' https://coinpayportal.com https://pit.world; base-uri 'none'; frame-ancestors 'none'`;
 
 app.use('*', compress());
 // /p/glutathione/ is /p/glutathione: one URL per page, so a trailing slash redirects instead of 404ing.
@@ -202,6 +203,9 @@ app.get('/skill.md', (c) => c.text(skill(), 200, { 'content-type': 'text/markdow
 // ignores the * group, so the group repeats the same rules.
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot'];
 const ROBOT_RULES = 'Allow: /\nDisallow: /sponsor/\nDisallow: /hooks/\n';
+// The shared footer's stylesheet: the CSS of the template its markup was rendered from. The URL carries the
+// sheet's hash, so a short cache is enough and a footer release never meets an old sheet for long.
+app.get('/pfs-footer.css', (c) => c.body(ringFooterCss(), 200, { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public, max-age=300' }));
 app.get('/robots.txt', (c) => c.text(`User-agent: *\n${ROBOT_RULES}\n${AI_BOTS.map((b) => `User-agent: ${b}`).join('\n')}\n${ROBOT_RULES}\nSitemap: ${config.siteUrl}/sitemap.xml\n`));
 app.get('/sitemap.xml', (c) => {
   const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
