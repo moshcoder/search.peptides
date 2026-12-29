@@ -29,6 +29,8 @@ Kept fresh by the updater daemon, [`@profullstack/scraper-daemon`](https://githu
 | `shop-prices` | queue | 1 d per vendor | each vendor's own WooCommerce or Shopify catalogue |
 | `site-contacts` | queue | 7 d per vendor | each vendor's own site (homepage, contact and about pages) for emails, phones and socials |
 
+A shop that neither source carries is listed on request: one entry in `data/vendors.json` (slug, name, the shop's own website, the date and the issue that asked), applied at boot and after every register sync by `src/submitted.js` with origin `submitted`. Nothing else is taken on the shop's word: it starts unscored, `shop-prices` and `site-contacts` read its own site like any other vendor's, and the row yields to the register or Finnrick as soon as either carries the same slug or website. Removing the entry delists it.
+
 Fetching goes through the package: robots.txt, one request at a time per host, public addresses only, every redirect re-checked, 429 holds the host. `peptides daemon run <task> [vendor]` runs one task by hand; `data/snapshot.json.gz` seeds a fresh install offline.
 
 ## Run

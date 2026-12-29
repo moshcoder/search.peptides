@@ -8,7 +8,8 @@ import { locationCountry } from './core/normalize.js';
  * already in the register keeps every register field; one that is not is added with
  * origin 'finnrick', its website, location, test count and trading status, and gets
  * its contacts and lab results from the other queues. Register syncs never remove
- * these rows.
+ * these rows. A vendor listed on request (origin 'submitted', src/submitted.js) that
+ * Finnrick starts to list becomes a 'finnrick' row under the same slug.
  */
 export function finnrickRows(doc) {
   const items = Array.isArray(doc?.items) ? doc.items : [];
@@ -32,6 +33,7 @@ export function saveDiscovered(rows) {
   const exists = db.query('SELECT origin FROM vendors WHERE slug = ?');
   const add = db.query("INSERT INTO vendors (slug, name, website, location, country, tests, latest_test, status, origin, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'finnrick', ?)");
   const refresh = db.query("UPDATE vendors SET name = ?, website = coalesce(website, ?), location = coalesce(location, ?), country = coalesce(country, ?), tests = ?, status = ?, checked_at = ? WHERE slug = ? AND origin = 'finnrick'");
+  const adopt = db.query("UPDATE vendors SET origin = 'finnrick', website = coalesce(website, ?), location = coalesce(location, ?), country = coalesce(country, ?), tests = ?, latest_test = ?, status = ?, checked_at = ? WHERE slug = ? AND origin = 'submitted'");
   const status = db.query('UPDATE vendors SET status = ? WHERE slug = ?');
   const now = new Date().toISOString();
   let added = 0;
@@ -42,6 +44,7 @@ export function saveDiscovered(rows) {
         add.run(r.slug, r.name, r.website, r.location, r.country, r.tests, r.latest_test, r.status, now);
         added++;
       } else if (have.origin === 'finnrick') refresh.run(r.name, r.website, r.location, r.country, r.tests, r.status, now, r.slug);
+      else if (have.origin === 'submitted') adopt.run(r.website, r.location, r.country, r.tests, r.latest_test, r.status, now, r.slug);
       else status.run(r.status, r.slug);
     }
   })();

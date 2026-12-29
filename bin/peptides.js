@@ -170,6 +170,7 @@ async function main() {
       if (pos[0] === 'status') return out(await api('/api/v1/daemon'), (d) => JSON.stringify(d, null, 2));
       if (pos[0] !== 'run' || !pos[1]) throw new Error('usage: peptides daemon status | peptides daemon run <register|discover|finnrick-vendors|site-contacts|shop-prices|finnrick-tests|scores> [vendor-slug]');
       (await import('../src/sync.js')).loadSnapshotIfEmpty();
+      (await import('../src/submitted.js')).applySubmitted();
       const d = (await import('../src/daemon.js')).buildDaemon();
       const r = await d.runNow(pos[1], pos[2]);
       console.log(JSON.stringify(Array.isArray(r) ? r.map((x) => ({ ok: x.ok, error: x.error?.message })) : { ok: r.ok, result: r.result, error: r.error?.message }, null, 2));
