@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { createHmac } from 'node:crypto';
+import { config } from '../src/config.js';
 import { open } from '../src/db.js';
 import { settle, startSponsor, verifyWebhook } from '../src/sponsor.js';
 import { loadSnapshotIfEmpty } from '../src/sync.js';
@@ -118,5 +119,21 @@ describe('sponsor webhook', () => {
     const html = await (await app.request('/sponsor')).text();
     expect(html).toContain('with crypto or PayPal');
     expect(html).not.toMatch(/stripe|credit card/i);
+  });
+
+  test('/pricing and /pricing/ send a visitor to the sponsor page: what is free, the price, the pay form', async () => {
+    for (const path of ['/pricing', '/pricing/']) {
+      const res = await app.request(path);
+      expect(res.status).toBe(302);
+      expect(res.headers.get('location')).toBe('/sponsor');
+    }
+    const res = await app.request('/sponsor');
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(config.sponsorUsd).toBe(49);
+    expect(html).toContain('is free: no key and no account.');
+    expect(html).toContain(`$${config.sponsorUsd} pins one vendor for ${config.sponsorDays} days`);
+    expect(html).toContain('<form class="shop" method="post" action="/sponsor">');
+    expect(html).toContain(`Pay $${config.sponsorUsd} with crypto or PayPal</button>`);
   });
 });

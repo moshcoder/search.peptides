@@ -28,6 +28,8 @@ const csp = () =>
   `default-src 'self'; script-src 'self' https://crawlproof.com https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://crawlproof.com; frame-src https://crawlproof.com; form-action 'self' https://coinpayportal.com https://pit.world; base-uri 'none'; frame-ancestors 'none'`;
 
 app.use('*', compress());
+// /pricing/ goes straight to the page that has the price, like /pricing below: one hop, not the slash redirect first.
+app.get('/pricing/', (c) => c.redirect('/sponsor', 302));
 // /p/glutathione/ is /p/glutathione: one URL per page, so a trailing slash redirects instead of 404ing.
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url);
@@ -104,6 +106,8 @@ app.get('/terms', (c) => html(c, <TermsPage />));
 
 const sponsorVendors = () => open().query('SELECT slug, name FROM vendors ORDER BY name').all();
 app.get('/sponsor', (c) => html(c, <SponsorPage vendors={sponsorVendors()} picked={c.req.query('vendor')} open={payConfigured()} cancelled={!!c.req.query('cancelled')} />));
+// /pricing is the address people and crawlers try first: the price and the pay button are on /sponsor.
+app.get('/pricing', (c) => c.redirect('/sponsor', 302));
 app.post('/sponsor', async (c) => {
   const form = await c.req.parseBody();
   try {
