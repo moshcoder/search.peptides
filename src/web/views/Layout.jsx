@@ -62,8 +62,9 @@ export function Layout({ title, description, path = '/', jsonld, children, q = '
     ['/sponsor', 'Sponsor'],
     ['/docs', 'API · CLI · MCP'],
   ];
-  // One low-profile text_link unit per page, never on the home page.
-  const siteAd = Boolean(config.crawlproofAdSlot && path !== '/' && !path.startsWith('/sponsor'));
+  // One low-profile text_link unit, on the pages search engines index: a peptide or a vendor. Never elsewhere.
+  const slot = config.crawlproofAdSlot;
+  const siteAd = Boolean(slot && slot !== 'off' && !noindex && /^\/[pv]\//.test(path));
   const active = (h) => (h === '/' ? path === '/' : path.startsWith(h));
   return (
     <html lang="en">
@@ -134,7 +135,7 @@ export function Layout({ title, description, path = '/', jsonld, children, q = '
           </div>
         </header>
         <main class="wrap" id="main" tabindex="-1">
-          {siteAd ? <aside class="cp-ad" data-cp-ad="" data-site-ad={config.crawlproofAdSlot} aria-label="Advertisement"></aside> : null}
+          {siteAd ? <aside class="cp-ad" data-cp-ad="" data-site-ad={slot} aria-label="Advertisement"></aside> : null}
           {children}
         </main>
         <aside class="wrap foot" aria-label="Search data disclosure">
