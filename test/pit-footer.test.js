@@ -11,6 +11,21 @@ test('the universal footer is the only footer; no ad at the footer', async () =>
   expect(html.slice(html.indexOf('<footer'))).not.toContain('data-cp-ad');
 });
 
+test('one ad line on indexed peptide and vendor pages, above the content, and none elsewhere', async () => {
+  const page = async (path) => (await app.request(path)).text();
+  const vendor = (await page('/vendors')).match(/href="(\/v\/[^"]+)"/)?.[1];
+  for (const path of ['/p/glutathione', vendor].filter(Boolean)) {
+    const html = await page(path);
+    expect([path, html.match(/data-site-ad="/g)?.length]).toEqual([path, 1]);
+    expect(html).toContain('data-ads="1"');
+    expect(html.indexOf('data-site-ad')).toBeLessThan(html.indexOf('</main>'));
+  }
+  for (const path of ['/', '/?text=bpc-157', '/p/glutathione?in_stock=1', '/vendors', '/sponsor', '/privacy', '/terms', '/docs']) {
+    const html = await page(path);
+    expect([path, html.includes('data-site-ad'), html.includes('data-ads=')]).toEqual([path, false, false]);
+  }
+});
+
 test('the shared footer carries the ring and publisher badges without inline CSS', async () => {
   const html = await (await app.request('/docs')).text();
   const ring = html.indexOf('class="pfs-footer"');

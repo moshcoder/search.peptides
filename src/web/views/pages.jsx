@@ -899,7 +899,7 @@ export function PrivacyPage() {
         <p class="lede">No accounts, no sign-in and no cookies set by this site. Searching the site, the API, the CLI and MCP needs nothing from you.</p>
         <h2 id="choices">Page views and ads, only if you allow them</h2>
         <p>
-          The site can count visits with a crawlproof.com counter, which keeps a random visitor id in your browser’s local storage (not a cookie) and sends the page address and referrer. The home page can also show one ad unit from crawlproof.com, which may store an id the same way. Neither loads until you press Allow on the bar at the bottom of the page; No thanks, or a browser sending Global Privacy Control, keeps both off. Your answer is kept in your own browser. The “Privacy choices” link in the footer asks again.
+          The site can count visits with a crawlproof.com counter, which keeps a random visitor id in your browser’s local storage (not a cookie) and sends the page address and referrer. Peptide and vendor pages can also show one ad line from crawlproof.com, which may store an id the same way. Neither loads until you press Allow on the bar at the bottom of the page; No thanks, or a browser sending Global Privacy Control, keeps both off. Your answer is kept in your own browser. The “Privacy choices” link in the footer asks again.
         </p>
         <h2>Server logs</h2>
         <p>This server keeps no access logs of pages or API calls. If you reach it through the pit.world relay, that relay passes your request on to it.</p>
